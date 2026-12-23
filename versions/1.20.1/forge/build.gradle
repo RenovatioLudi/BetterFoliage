@@ -33,7 +33,19 @@ legacyForge {
     }
 }
 
+// The released game uses other names than the code does: the refmap tells Mixin which is which.
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+    config "${mod_id}.loader.mixins.json"
+}
+
 dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+jar {
+    manifest.attributes MixinConfigs: "${mod_id}.mixins.json,${mod_id}.loader.mixins.json"
 }
 
 // Fills ${...} in mods.toml from gradle.properties
@@ -50,6 +62,11 @@ processResources {
     inputs.properties props
     filesMatching('META-INF/mods.toml') {
         expand props
+    }
+    // the mixin files are shared with the other loaders, which name their refmaps themselves
+    def refmap = "${mod_id}.refmap.json"
+    filesMatching('*.mixins.json') {
+        filter { String line -> line == '{' ? '{\n  "refmap": "' + refmap + '",' : line }
     }
 }
 
