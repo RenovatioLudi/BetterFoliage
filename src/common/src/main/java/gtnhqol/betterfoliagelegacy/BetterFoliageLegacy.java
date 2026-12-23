@@ -44,6 +44,7 @@ public final class BetterFoliageLegacy {
 
     private static Path configFile;
     private static Object lastLevel;
+    private static volatile boolean unsaved;
 
     private BetterFoliageLegacy() {
     }
@@ -53,22 +54,25 @@ public final class BetterFoliageLegacy {
         configFile = configDir.resolve(BFConfig.FILE_NAME);
         BFConfig.setRenewedInstalled(renewedInstalled);
         // a file that can't be read is left as it is
-        if (readConfig()) {
+        String text = readConfig();
+        if (text != null) {
+            BFConfig.load(text);
             save();
         }
     }
 
-    private static boolean readConfig() {
+    /** The config file's text, empty if there is no file yet, or null if it can't be read. */
+    private static String readConfig() {
         try {
-            if (Files.exists(configFile)) {
-                // not readString: one stray byte from a hand edit must not lose the whole file
-                String text = new String(Files.readAllBytes(configFile), StandardCharsets.UTF_8);
-                BFConfig.load(text.startsWith("\uFEFF") ? text.substring(1) : text);
+            if (!Files.exists(configFile)) {
+                return "";
             }
-            return true;
+            // not readString: one stray byte from a hand edit must not lose the whole file
+            String text = new String(Files.readAllBytes(configFile), StandardCharsets.UTF_8);
+            return text.startsWith("\uFEFF") ? text.substring(1) : text;
         } catch (IOException e) {
             LOGGER.warn("Could not read {}", configFile, e);
-            return false;
+            return null;
         }
     }
 
@@ -84,15 +88,25 @@ public final class BetterFoliageLegacy {
             } catch (AtomicMoveNotSupportedException e) {
                 Files.move(temporary, configFile, StandardCopyOption.REPLACE_EXISTING);
             }
+            unsaved = false;
         } catch (IOException e) {
+            unsaved = true;
             LOGGER.warn("Could not write {}", configFile, e);
         }
     }
 
     /** As in the original, reloading resources inside a world also reads edits made to the config file. */
     public static void reloadConfig() {
-        if (configFile != null && Minecraft.getInstance().level != null) {
-            readConfig();
+        // after a failed save the file is older than the settings, so it is not read back
+        if (configFile == null || unsaved || Minecraft.getInstance().level == null) {
+            return;
+        }
+        String text = readConfig();
+        if (text != null) {
+            // a line that was taken out goes back to its default
+            BFConfig.resetAll();
+            BFConfig.load(text);
+            save();
         }
     }
 

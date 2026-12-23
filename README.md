@@ -21,7 +21,7 @@ Fabric needs Fabric API.
 ## Differences from 1.7.10
 - With Better Foliage Renewed installed, the effects Renewed also has are left to it
   (`general.deferToRenewed=false` turns that off).
-- The support for other 1.7.10 mods (GregTech, shader mods and so on) isn't ported.
+- Support for other 1.7.10 mods (GregTech, shader mods and so on) isn't ported.
 - The `opacityHack` setting is gone. It worked around a 1.7.10 drawing problem.
 - The buttons of the settings screen are in English in every language.
 - Sodium and Embeddium haven't been tested.
