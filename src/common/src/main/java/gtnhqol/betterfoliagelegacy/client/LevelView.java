@@ -70,7 +70,7 @@ public final class LevelView implements WorldView {
     @Override
     public boolean snow(int x, int y, int z) {
         BlockState state = state(x, y, z);
-        return state.is(Blocks.SNOW) || state.is(Blocks.SNOW_BLOCK);
+        return state.is(Blocks.SNOW) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.POWDER_SNOW);
     }
 
     @Override

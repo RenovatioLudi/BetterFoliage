@@ -7,7 +7,6 @@
     "AtlasSourcesAccessor",
     "AtlasSourcesMixin",
     "BlockMixin",
-    "ClientLevelMixin",
     "LightMixin"
   ],
   "injectors": {

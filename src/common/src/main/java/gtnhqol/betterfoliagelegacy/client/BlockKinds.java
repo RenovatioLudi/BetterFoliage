@@ -81,10 +81,14 @@ public final class BlockKinds {
         Table next = new Table();
         for (BlockList list : LISTS) {
             List<Filters.Rule> rules = new ArrayList<>();
-            for (String entry : Filters.ordered(list.option.list(), ResourceLists.lines(manager, list.file))) {
+            for (String entry : Filters.ordered(list.option.list(), ResourceLists.files(manager, list.file))) {
                 Filters.Rule rule = Filters.block(entry);
                 if (rule == null) {
                     BetterFoliageLegacy.LOGGER.warn("Can't read the {} entry '{}'", list.file, entry);
+                } else if (rule.kind() == Filters.Kind.TAG
+                        && (list.bit & (Kinds.EXTRA_LEAVES | Kinds.FALLING_LEAVES)) != 0) {
+                    BetterFoliageLegacy.LOGGER.warn("The {} entry '{}' is skipped: the leaf textures are made before "
+                            + "tags are known, so the leaf lists take ids and class names only", list.file, entry);
                 } else {
                     rules.add(rule);
                 }
@@ -137,7 +141,7 @@ public final class BlockKinds {
         for (int i = 0; i < LISTS.size(); i++) {
             int bit = LISTS.get(i).bit;
             if ((bit == Kinds.EXTRA_LEAVES || bit == Kinds.FALLING_LEAVES)
-                    && Filters.matches(current.rules.get(i), rule -> rule.kind() != Filters.Kind.TAG && fits(rule, block))) {
+                    && Filters.matches(current.rules.get(i), rule -> fits(rule, block))) {
                 return true;
             }
         }

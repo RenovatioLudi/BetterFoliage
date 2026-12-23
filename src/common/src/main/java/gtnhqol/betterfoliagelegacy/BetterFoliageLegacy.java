@@ -9,8 +9,10 @@ import gtnhqol.betterfoliagelegacy.core.BFConfig;
 import gtnhqol.betterfoliagelegacy.core.Wind;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -50,22 +52,47 @@ public final class BetterFoliageLegacy {
     public static void init(Path configDir, boolean renewedInstalled) {
         configFile = configDir.resolve(BFConfig.FILE_NAME);
         BFConfig.setRenewedInstalled(renewedInstalled);
-        try {
-            if (Files.exists(configFile)) {
-                BFConfig.load(Files.readString(configFile, StandardCharsets.UTF_8));
-            }
-        } catch (IOException e) {
-            LOGGER.warn("Could not read {}", configFile, e);
+        // a file that can't be read is left as it is
+        if (readConfig()) {
+            save();
         }
-        save();
     }
 
-    private static void save() {
+    private static boolean readConfig() {
+        try {
+            if (Files.exists(configFile)) {
+                // not readString: one stray byte from a hand edit must not lose the whole file
+                String text = new String(Files.readAllBytes(configFile), StandardCharsets.UTF_8);
+                BFConfig.load(text.startsWith("\uFEFF") ? text.substring(1) : text);
+            }
+            return true;
+        } catch (IOException e) {
+            LOGGER.warn("Could not read {}", configFile, e);
+            return false;
+        }
+    }
+
+    private static synchronized void save() {
         try {
             Files.createDirectories(configFile.getParent());
-            Files.writeString(configFile, BFConfig.save(), StandardCharsets.UTF_8);
+            // written beside the file and moved over it, so a crash can't leave half a file
+            Path temporary = configFile.resolveSibling(configFile.getFileName() + ".tmp");
+            Files.writeString(temporary, BFConfig.save(), StandardCharsets.UTF_8);
+            try {
+                Files.move(temporary, configFile, StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(temporary, configFile, StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException e) {
             LOGGER.warn("Could not write {}", configFile, e);
+        }
+    }
+
+    /** As in the original, reloading resources inside a world also reads edits made to the config file. */
+    public static void reloadConfig() {
+        if (configFile != null && Minecraft.getInstance().level != null) {
+            readConfig();
         }
     }
 
@@ -137,11 +164,9 @@ public final class BetterFoliageLegacy {
         }
         if (level != null && !mc.isPaused()) {
             Wind.tick(level.getGameTime(), level.isRaining());
+            if (mc.player != null) {
+                Particles.tick(level, mc.player);
+            }
         }
-    }
-
-    /** Called for every block the game picks to animate near the player. */
-    public static void onAnimateTick(ClientLevel level, net.minecraft.core.BlockPos pos) {
-        Particles.spawn(level, pos);
     }
 }

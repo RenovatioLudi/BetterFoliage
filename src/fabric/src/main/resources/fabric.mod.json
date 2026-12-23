@@ -8,12 +8,13 @@
   "license": "${mod_license}",
   "environment": "client",
   "entrypoints": {
-    "client": ["gtnhqol.betterfoliagelegacy.fabric.FabricClient"]
+    "client": ["gtnhqol.betterfoliagelegacy.fabric.FabricClient"],
+    "modmenu": ["gtnhqol.betterfoliagelegacy.fabric.ModMenuEntry"]
   },
   "mixins": ["betterfoliagelegacy.mixins.json"],
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
-    "minecraft": "~${minecraft_version}",
+    "minecraft": "${minecraft_version}",
     "java": ">=${java_version}",
     "fabric-api": "*"
   }

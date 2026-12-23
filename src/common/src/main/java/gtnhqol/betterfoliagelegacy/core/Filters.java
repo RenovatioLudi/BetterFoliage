@@ -44,16 +44,20 @@ public final class Filters {
         }
     }
 
-    /** Orders the entries of the config and of the resource files and drops comments and repeats. */
-    public static List<String> ordered(List<String> configured, List<String> shipped) {
+    /**
+     * Orders the entries of the config and of the resource files, highest pack first, and drops comments and repeats.
+     */
+    public static List<String> ordered(List<String> configured, List<List<String>> packs) {
         List<String> out = new ArrayList<>();
-        addBlockingFirst(out, configured);
-        addBlockingFirst(out, shipped);
+        addBlockingFirst(out, configured, new HashSet<>());
+        Set<String> seen = new HashSet<>();
+        for (List<String> file : packs) {
+            addBlockingFirst(out, file, seen);
+        }
         return out;
     }
 
-    private static void addBlockingFirst(List<String> out, List<String> lines) {
-        Set<String> seen = new HashSet<>();
+    private static void addBlockingFirst(List<String> out, List<String> lines, Set<String> seen) {
         List<String> rest = new ArrayList<>();
         for (String line : lines) {
             String entry = line.trim();

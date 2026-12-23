@@ -104,7 +104,7 @@ public final class Features {
             return true;
         }
         if (!BFConfig.LEAVES_ENABLED.on() || BFConfig.leavesKeepBase() || BFConfig.leftToRenewed()
-                || (world.kinds(x, y, z) & Kinds.EXTRA_LEAVES) == 0) {
+                || (world.kinds(x, y, z) & Kinds.EXTRA_LEAVES) == 0 || world.leafSprite(x, y, z) == null) {
             return false;
         }
         return !BFConfig.LEAVES_SURFACE_ONLY.on() || leafExposed(world, x, y, z);
@@ -357,12 +357,12 @@ public final class Features {
     }
 
     private static void leaves(Mesh mesh, WorldView world, int x, int y, int z) {
-        if (!BFConfig.leavesKeepBase()) {
-            mesh.base = Mesh.Base.NONE;
-        }
         Object sprite = world.leafSprite(x, y, z);
         if (sprite == null) {
             return;
+        }
+        if (!BFConfig.leavesKeepBase()) {
+            mesh.base = Mesh.Base.NONE;
         }
         float size = BFConfig.LEAVES_SIZE.asFloat();
         float height = size * BFMath.ROOT2;

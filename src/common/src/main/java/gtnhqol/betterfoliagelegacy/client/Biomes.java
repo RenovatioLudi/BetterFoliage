@@ -42,7 +42,7 @@ public final class Biomes {
                 case CORAL -> "biomesCoral";
             };
             List<Filters.BiomeRule> rules = new ArrayList<>();
-            for (String entry : Filters.ordered(option.list(), ResourceLists.lines(manager, file))) {
+            for (String entry : Filters.ordered(option.list(), ResourceLists.files(manager, file))) {
                 Filters.BiomeRule rule = Filters.biome(entry);
                 if (rule == null) {
                     BetterFoliageLegacy.LOGGER.warn("Can't read the {} entry '{}'", file, entry);
@@ -83,7 +83,14 @@ public final class Biomes {
         boolean selected = switch (rule.kind()) {
             case ANY -> true;
             case ID -> id.equals(rule.value());
-            case TAG -> holder.is(TagKey.create(Registries.BIOME, Ids.parse(rule.value())));
+            case TAG -> {
+                try {
+                    yield holder.is(TagKey.create(Registries.BIOME, Ids.parse(rule.value())));
+                } catch (RuntimeException e) {
+                    // not a valid tag id; this is asked while chunks are built, so it must not throw
+                    yield false;
+                }
+            }
             case CLASS -> false;
         };
         if (!selected) {

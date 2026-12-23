@@ -24,7 +24,9 @@ public final class RenderHooks {
      * light inside a full block is nothing. Returns -1 to leave the game's answer alone.
      */
     public static int seeThroughLight(Object level, BlockState state, BlockPos pos) {
-        if ((BlockKinds.of(state) & (Kinds.LOG | Kinds.EXTRA_LEAVES)) == 0
+        // asked for every light lookup, so the settings are looked at before anything else
+        if (!BFConfig.ENABLED.on() || !BFConfig.LOGS_ENABLED.on() && BFConfig.leavesKeepBase()
+                || (BlockKinds.of(state) & (Kinds.LOG | Kinds.EXTRA_LEAVES)) == 0
                 || !(level instanceof BlockAndTintGetter world)) {
             return -1;
         }

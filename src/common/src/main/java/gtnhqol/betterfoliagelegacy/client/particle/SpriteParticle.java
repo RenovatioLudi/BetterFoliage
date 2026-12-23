@@ -20,6 +20,8 @@ abstract class SpriteParticle extends TextureSheetParticle {
 abstract class SpriteParticle extends SingleQuadParticle {
 //#endif
 
+    private static final double HALF_HEIGHT = 0.1;
+
     SpriteParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite picture) {
         //#if <=1.21.1
         super(level, x, y, z);
@@ -32,6 +34,14 @@ abstract class SpriteParticle extends SingleQuadParticle {
         yd = 0;
         zd = 0;
         gravity = 0;
+        // a 1.7.10 particle's position is the middle of its box, not the bottom
+        setBoundingBox(getBoundingBox().move(0, -HALF_HEIGHT, 0));
+    }
+
+    @Override
+    protected void setLocationFromBoundingbox() {
+        super.setLocationFromBoundingbox();
+        y += HALF_HEIGHT;
     }
 
     /**

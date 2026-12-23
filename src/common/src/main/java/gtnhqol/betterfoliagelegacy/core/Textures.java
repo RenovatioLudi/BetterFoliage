@@ -1,6 +1,7 @@
 package gtnhqol.betterfoliagelegacy.core;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -10,16 +11,36 @@ public final class Textures {
 
     public static final String NAMESPACE = "betterfoliagelegacy";
 
-    /** A numbered set such as better_algae_0..3, listed in the order the original's sprite list has. */
+    private static final List<Set2> SETS = new ArrayList<>();
+
+    /** A set such as better_algae_0..3, listed in the order the original's sprite list has. */
     public static final class Set2 {
-        private final String[] ids;
+        private final String name;
+        private volatile String[] ids;
 
         private Set2(String name, int count) {
-            ids = originalOrder(name, count).toArray(new String[0]);
+            this.name = name;
+            List<String> shipped = new ArrayList<>(count);
+            for (int i = 0; i < count; i++) {
+                shipped.add(name + "_" + i);
+            }
+            ids = originalOrder(shipped).toArray(new String[0]);
+            SETS.add(this);
         }
 
         public String pick(int x, int y, int z, int side) {
-            return ids[Math.abs(BFMath.hashCoords(x, y, z, side) % ids.length)];
+            String[] current = ids;
+            return current[Math.abs(BFMath.hashCoords(x, y, z, side) % current.length)];
+        }
+    }
+
+    /** Takes the names of the mod's block textures, so that a resource pack can add pictures to a set. */
+    public static void found(Collection<String> files) {
+        for (Set2 set : SETS) {
+            List<String> matching = files.stream().filter(file -> file.startsWith(set.name + "_")).sorted().toList();
+            if (!matching.isEmpty()) {
+                set.ids = originalOrder(matching).toArray(new String[0]);
+            }
         }
     }
 
@@ -27,12 +48,12 @@ public final class Textures {
      * The original collects its textures in a HashSet of 1.7.10 ResourceLocations, so which file gets which number
      * depends on their hash codes. Reproduced so the same position shows the same picture.
      */
-    private static List<String> originalOrder(String name, int count) {
+    private static List<String> originalOrder(List<String> files) {
         Set<OldLocation> found = new HashSet<>();
-        for (int i = 0; i < count; i++) {
-            found.add(new OldLocation("textures/blocks/" + name + "_" + i + ".png", name + "_" + i));
+        for (String file : files) {
+            found.add(new OldLocation("textures/blocks/" + file + ".png", file));
         }
-        List<String> order = new ArrayList<>(count);
+        List<String> order = new ArrayList<>(files.size());
         for (OldLocation location : found) {
             order.add(NAMESPACE + ":block/" + location.file);
         }

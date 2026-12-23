@@ -15,24 +15,44 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Rising souls and falling leaves. */
 public final class Particles {
 
     private static final Random RANDOM = new Random();
-    private static final Map<String, Integer> LEAF_PICTURES = new ConcurrentHashMap<>();
+    private static final Map<String, Integer> PICTURES = new ConcurrentHashMap<>();
 
-    public static void spawn(ClientLevel level, BlockPos pos) {
-        if (!BFConfig.ENABLED.on() || BFConfig.leftToRenewed()) {
+    /**
+     * Looks at 1000 random blocks around the player's eyes every tick, as 1.7.10 did for its own block effects. The
+     * game now looks at fewer of the near ones, which would thin out the leaves and souls.
+     */
+    public static void tick(ClientLevel level, Entity player) {
+        if (!BFConfig.ENABLED.on() || BFConfig.leftToRenewed()
+                || !BFConfig.SOULS_ENABLED.on() && !BFConfig.FALLING_ENABLED.on()) {
             return;
         }
+        int x = Mth.floor(player.getX()), y = Mth.floor(player.getEyeY()), z = Mth.floor(player.getZ());
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < 1000; i++) {
+            pos.set(x + RANDOM.nextInt(16) - RANDOM.nextInt(16), y + RANDOM.nextInt(16) - RANDOM.nextInt(16),
+                    z + RANDOM.nextInt(16) - RANDOM.nextInt(16));
+            spawn(level, pos);
+        }
+    }
+
+    private static void spawn(ClientLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         int kinds = BlockKinds.of(state);
         if ((kinds & Kinds.SOUL_SAND) != 0 && BFConfig.SOULS_ENABLED.on()
                 && RANDOM.nextDouble() < BFConfig.SOULS_CHANCE.asDouble() && level.getBlockState(pos.above()).isAir()) {
-            add(new SoulParticle(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                    Sprites.particle(BetterFoliageLegacy.MODID + ":rising_soul_" + RANDOM.nextInt(2))));
+            int heads = pictures("rising_soul_");
+            if (heads > 0) {
+                add(new SoulParticle(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                        Sprites.particle(BetterFoliageLegacy.MODID + ":rising_soul_" + RANDOM.nextInt(heads))));
+            }
         }
         if ((kinds & Kinds.FALLING_LEAVES) != 0 && BFConfig.FALLING_ENABLED.on()
                 && RANDOM.nextDouble() < BFConfig.FALLING_CHANCE.asDouble()
@@ -41,7 +61,7 @@ public final class Particles {
             if (leaf == null) {
                 return;
             }
-            int pictures = pictures(leaf.particle());
+            int pictures = pictures("falling_leaf_" + leaf.particle() + "_");
             if (pictures == 0) {
                 return;
             }
@@ -53,13 +73,17 @@ public final class Particles {
         }
     }
 
-    /** How many numbered pictures a leaf type has, counting up from 0. */
-    private static int pictures(String type) {
-        return LEAF_PICTURES.computeIfAbsent(type, key -> {
+    /** How many numbered particle pictures start with this name, counting up from 0. */
+    private static int pictures(String prefix) {
+        return PICTURES.computeIfAbsent(prefix, key -> {
             int count = 0;
-            while (Minecraft.getInstance().getResourceManager().getResource(Ids.of(BetterFoliageLegacy.MODID,
-                    "textures/particle/falling_leaf_" + key + "_" + count + ".png")).isPresent()) {
-                count++;
+            try {
+                while (Minecraft.getInstance().getResourceManager().getResource(Ids.of(BetterFoliageLegacy.MODID,
+                        "textures/particle/" + key + count + ".png")).isPresent()) {
+                    count++;
+                }
+            } catch (RuntimeException e) {
+                BetterFoliageLegacy.LOGGER.warn("Can't look for the {} pictures", key, e);
             }
             return count;
         });
@@ -67,7 +91,7 @@ public final class Particles {
 
     /** Called when resources reload. */
     public static void forget() {
-        LEAF_PICTURES.clear();
+        PICTURES.clear();
     }
 
     static void add(net.minecraft.client.particle.Particle particle) {

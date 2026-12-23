@@ -51,12 +51,20 @@ public final class RoundLeaves {
     private static volatile Map<String, Leaf> leaves = Map.of();
     private static final Map<BlockState, Optional<Leaf>> BY_STATE = new ConcurrentHashMap<>();
 
+    private static volatile Object cachedModels;
+
     static void forget() {
         BY_STATE.clear();
     }
 
     /** The leaf texture of a block, by the texture on its underside as in the original. */
     public static Leaf of(BlockState state) {
+        // asked while resources reload, the old models may still answer; their answers go when they do
+        Object models = Sprites.models();
+        if (models != cachedModels) {
+            BY_STATE.clear();
+            cachedModels = models;
+        }
         return BY_STATE.computeIfAbsent(state, key -> {
             TextureAtlasSprite face = Sprites.face(key, Direction.DOWN);
             return face == null ? Optional.empty()
@@ -79,7 +87,13 @@ public final class RoundLeaves {
     }
 
     public static void generate(ResourceManager manager, Output output) {
+        BetterFoliageLegacy.reloadConfig();
         BetterFoliageLegacy.loadLists(manager);
+        Textures.found(manager.listResources("textures/block",
+                        id -> id.getNamespace().equals(BetterFoliageLegacy.MODID) && id.getPath().endsWith(".png"))
+                .keySet().stream()
+                .map(id -> id.getPath().substring("textures/block/".length(), id.getPath().length() - 4))
+                .toList());
         SpriteColors.forget();
         Particles.forget();
         Map<String, String> maskTypes = ResourceLists.mapping(manager, "leafMasks");
@@ -89,7 +103,11 @@ public final class RoundLeaves {
         for (Block block : BuiltInRegistries.BLOCK) {
             if (BlockKinds.isLeaf(block)) {
                 var id = BuiltInRegistries.BLOCK.getKey(block);
-                textures.addAll(textures(manager, id.getNamespace(), id.getPath()));
+                try {
+                    textures.addAll(textures(manager, id.getNamespace(), id.getPath()));
+                } catch (RuntimeException e) {
+                    BetterFoliageLegacy.LOGGER.warn("Can't read the models of {}", id, e);
+                }
             }
         }
 
@@ -105,7 +123,7 @@ public final class RoundLeaves {
             int color;
             try (InputStream in = base.get().open(); NativeImage image = NativeImage.read(in)) {
                 color = SpriteColors.average(image, 0xFFFFFF);
-            } catch (IOException e) {
+            } catch (IOException | RuntimeException e) {
                 BetterFoliageLegacy.LOGGER.warn("Could not read the leaf texture {}", texture, e);
                 continue;
             }
@@ -237,7 +255,7 @@ public final class RoundLeaves {
                 }
                 return contents(name, size, out, base);
             }
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             BetterFoliageLegacy.LOGGER.warn("Could not make {}", name, e);
             return null;
         }
@@ -277,7 +295,7 @@ public final class RoundLeaves {
                 }
             }
             return contents(name, width, out, base);
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             BetterFoliageLegacy.LOGGER.warn("Could not make {}", name, e);
             return null;
         }

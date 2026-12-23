@@ -341,6 +341,13 @@ public final class BFConfig {
                     }
                     out.append("     >\n");
                 } else {
+                    out.append("    # [default: ").append(option.defaultValue);
+                    if (option.type != Type.BOOLEAN && option != SEED) {
+                        boolean whole = option.type == Type.INTEGER;
+                        out.append(", range: ").append(whole ? String.valueOf((int) option.min) : option.min)
+                                .append(" ~ ").append(whole ? String.valueOf((int) option.max) : option.max);
+                    }
+                    out.append("]\n");
                     out.append("    ").append(option.type.tag).append(':').append(option.name).append('=')
                             .append(option.get()).append('\n');
                 }

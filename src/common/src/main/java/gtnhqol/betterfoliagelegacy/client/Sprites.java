@@ -43,6 +43,15 @@ public final class Sprites {
         //#endif
     }
 
+    /** Something that is a new object whenever the block models have been baked again. */
+    static Object models() {
+        //#if <=1.21.1
+        return Minecraft.getInstance().getModelManager().getMissingModel();
+        //#else
+        return Minecraft.getInstance().getModelManager().getBlockStateModelSet();
+        //#endif
+    }
+
     /** The texture on one side of a block's own model, or null. */
     public static TextureAtlasSprite face(BlockState state, Direction side) {
         RandomSource random = RandomSource.create(42L);
