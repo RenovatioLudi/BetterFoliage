@@ -50,6 +50,13 @@ public final class LevelView implements WorldView {
     }
 
     @Override
+    @SuppressWarnings("deprecation")
+    public boolean solid(int x, int y, int z) {
+        BlockState state = state(x, y, z);
+        return state.isSolid() || !state.getFluidState().isEmpty();
+    }
+
+    @Override
     public boolean air(int x, int y, int z) {
         return state(x, y, z).isAir();
     }

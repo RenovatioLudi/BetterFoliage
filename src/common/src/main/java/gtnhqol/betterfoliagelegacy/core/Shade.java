@@ -92,7 +92,8 @@ final class Shade {
         float vertAo = world.aoValue(vx, vy, vz);
         float cornerAo;
         int cornerLight;
-        if (!(world.opaque(hx + face.x, hy + face.y, hz + face.z) || world.opaque(vx + face.x, vy + face.y, vz + face.z))) {
+        // the diagonal is only hidden when both blocks beyond the two edges are solid
+        if (world.solid(hx + face.x, hy + face.y, hz + face.z) && world.solid(vx + face.x, vy + face.y, vz + face.z)) {
             cornerAo = horAo;
             cornerLight = horLight;
         } else {

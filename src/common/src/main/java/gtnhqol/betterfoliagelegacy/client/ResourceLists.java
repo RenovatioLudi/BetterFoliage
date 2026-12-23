@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.resources.Resource;
@@ -21,7 +22,7 @@ public final class ResourceLists {
 
     public static List<String> lines(ResourceManager manager, String name) {
         List<String> lines = new ArrayList<>();
-        for (Resource resource : manager.getResourceStack(Ids.of(BetterFoliageLegacy.MODID, "filters/" + name + ".cfg"))) {
+        for (Resource resource : manager.getResourceStack(Ids.of(BetterFoliageLegacy.MODID, "filters/" + name.toLowerCase(Locale.ROOT) + ".cfg"))) {
             try (BufferedReader reader = resource.openAsReader()) {
                 String line;
                 while ((line = reader.readLine()) != null) {

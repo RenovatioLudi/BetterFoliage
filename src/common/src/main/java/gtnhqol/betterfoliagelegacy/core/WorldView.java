@@ -14,6 +14,9 @@ public interface WorldView {
 
     boolean air(int x, int y, int z);
 
+    /** Stops things or is a liquid: what 1.7.10's smooth lighting would not look past. */
+    boolean solid(int x, int y, int z);
+
     boolean water(int x, int y, int z);
 
     boolean snow(int x, int y, int z);

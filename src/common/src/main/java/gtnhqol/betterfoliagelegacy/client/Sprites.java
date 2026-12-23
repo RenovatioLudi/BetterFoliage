@@ -35,7 +35,9 @@ public final class Sprites {
 
     public static TextureAtlasSprite particle(String id) {
         //#if <=1.21.1
-        return Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_PARTICLES).apply(Ids.parse(id));
+        // the particle atlas isn't one of the model manager's, which is all getTextureAtlas looks in
+        return ((TextureAtlas) Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_PARTICLES))
+                .getSprite(Ids.parse(id));
         //#else
         return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.PARTICLES).getSprite(Ids.parse(id));
         //#endif

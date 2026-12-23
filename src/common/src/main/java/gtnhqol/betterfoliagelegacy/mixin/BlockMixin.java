@@ -27,7 +27,7 @@ public abstract class BlockMixin {
     // Fabric has the three argument form; NeoForge's renderer calls the one with the position.
     @Inject(method = "shouldRenderFace(Lnet/minecraft/world/level/block/state/BlockState;"
             + "Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;)Z",
-            at = @At("RETURN"), cancellable = true, require = 0)
+            at = @At("RETURN"), cancellable = true, require = 0, expect = 0)
     private static void betterfoliagelegacy$face(BlockState state, BlockState neighbor, Direction side,
             CallbackInfoReturnable<Boolean> info) {
         if (!info.getReturnValueZ() && RenderHooks.showsFacesTowards(neighbor)) {
@@ -37,7 +37,7 @@ public abstract class BlockMixin {
 
     @Inject(method = "shouldRenderFace(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;"
             + "Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;"
-            + "Lnet/minecraft/core/Direction;)Z", at = @At("RETURN"), cancellable = true, require = 0)
+            + "Lnet/minecraft/core/Direction;)Z", at = @At("RETURN"), cancellable = true, require = 0, expect = 0)
     private static void betterfoliagelegacy$faceAt(BlockGetter level, BlockPos pos, BlockState state,
             BlockState neighbor, Direction side, CallbackInfoReturnable<Boolean> info) {
         if (!info.getReturnValueZ() && RenderHooks.showsFacesTowards(neighbor)) {

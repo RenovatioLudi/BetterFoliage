@@ -2,6 +2,10 @@ package gtnhqol.betterfoliagelegacy.client.particle;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import java.util.List;
 //#if <=1.21.1
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.TextureSheetParticle;
@@ -28,6 +32,28 @@ abstract class SpriteParticle extends SingleQuadParticle {
         yd = 0;
         zd = 0;
         gravity = 0;
+    }
+
+    /**
+     * Moves like a 1.7.10 particle. A block it is already inside doesn't hold it (a soul starts inside soul sand),
+     * and bumping into something never freezes it for good.
+     */
+    @Override
+    public void move(double dx, double dy, double dz) {
+        Vec3 moved = new Vec3(dx, dy, dz);
+        AABB box = getBoundingBox();
+        if (hasPhysics && !level.getBlockCollisions(null, box).iterator().hasNext()) {
+            moved = Entity.collideBoundingBox((Entity) null, moved, box, level, List.of());
+        }
+        setBoundingBox(box.move(moved));
+        setLocationFromBoundingbox();
+        onGround = dy != moved.y && dy < 0;
+        if (dx != moved.x) {
+            xd = 0;
+        }
+        if (dz != moved.z) {
+            zd = 0;
+        }
     }
 
     //#if <=1.21.1
