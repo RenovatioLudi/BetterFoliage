@@ -11,7 +11,7 @@
     "client": ["gtnhqol.betterfoliagelegacy.fabric.FabricClient"],
     "modmenu": ["gtnhqol.betterfoliagelegacy.fabric.ModMenuEntry"]
   },
-  "mixins": ["betterfoliagelegacy.mixins.json"],
+  "mixins": ["betterfoliagelegacy.mixins.json", "betterfoliagelegacy.fabric.mixins.json"],
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
     "minecraft": "${minecraft_version}",

@@ -16,7 +16,8 @@ sand.
 - Resource packs can add to the lists and add more textures to a set, as in the original.
 - Block and biome lists also take tags (`#minecraft:is_river`), except the two leaf lists.
 
-Fabric needs Fabric API.
+Fabric needs Fabric API. With Sodium 0.5 (the version for 1.20.1) it also needs Indium, or the grass, leaves and other
+block effects don't show. The game says so in chat when Indium is missing.
 
 ## Differences from 1.7.10
 - With Better Foliage Renewed installed, the effects Renewed also has are left to it
@@ -24,7 +25,7 @@ Fabric needs Fabric API.
 - Support for other 1.7.10 mods (GregTech, shader mods and so on) isn't ported.
 - The `opacityHack` setting is gone. It worked around a 1.7.10 drawing problem.
 - The buttons of the settings screen are in English in every language.
-- Sodium and Embeddium haven't been tested.
+- Sodium on NeoForge hasn't been tested.
 
 ## Building
 `tools/build.sh all` builds every version. The jars land in `dist/dev/`. `tools/build.sh 26.2` builds one.

@@ -202,5 +202,6 @@
   "betterfoliagelegacy.gui.undoAll": "Undo All Changes. If the Apply globally checkbox is checked changes to child screens will also be undone.",
   "betterfoliagelegacy.gui.undoChanges": "Undo Changes",
   "betterfoliagelegacy.gui.default": "[default: %s]",
-  "betterfoliagelegacy.gui.defaultNumeric": "[range: %s ~ %s, default: %s]"
+  "betterfoliagelegacy.gui.defaultNumeric": "[range: %s ~ %s, default: %s]",
+  "betterfoliagelegacy.warning.indium": "Better Foliage: with this version of Sodium, its grass, leaves and other block effects only show if the Indium mod is installed too. Install Indium and restart the game."
 }
