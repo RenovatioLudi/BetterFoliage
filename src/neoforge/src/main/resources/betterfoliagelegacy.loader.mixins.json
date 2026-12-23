@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "gtnhqol.betterfoliagelegacy.loadermixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "BakedQuadMixin",
+    "QuadMixin",
+    "SectionCompilerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,46 @@
+#?if 1.21.1
+modLoader="javafml"
+loaderVersion="[4,)"
+#?endif
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="${mod_authors}"
+description='''
+A port of Better Foliage's 1.7.10 Legacy Edition effects, made by ${mod_authors}.
+'''
+
+[[mixins]]
+config="betterfoliagelegacy.mixins.json"
+
+[[mixins]]
+config="betterfoliagelegacy.loader.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    #?if <=26.1.2
+    versionRange="${neo_version_range}"
+    #?else
+    versionRange="[${neo_version},)"
+    #?endif
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# Draws some of the same effects; when it is installed those are left to it.
+[[dependencies.${mod_id}]]
+    modId="betterfoliage"
+    type="optional"
+    versionRange="[0,)"
+    ordering="NONE"
+    side="CLIENT"
