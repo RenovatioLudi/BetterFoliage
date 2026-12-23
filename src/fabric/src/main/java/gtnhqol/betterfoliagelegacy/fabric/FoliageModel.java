@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
 import net.fabricmc.fabric.api.renderer.v1.material.BlendMode;
+import net.fabricmc.fabric.api.renderer.v1.material.MaterialFinder;
 import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
 import net.fabricmc.fabric.api.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel;
@@ -19,6 +20,7 @@ import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
@@ -132,7 +134,12 @@ final class FoliageModel extends ForwardingBakedModel {
         if (model instanceof FoliageModel changed) {
             model = changed.wrapped;
         }
+        // Fabric takes the layer from the block at this position, and solid dirt would turn the see-through parts
+        // of the grass side black
+        BlendMode layer = BlendMode.fromRenderLayer(ItemBlockRenderTypes.getChunkRenderType(other));
+        MaterialFinder materials = RendererAccess.INSTANCE.getRenderer().materialFinder();
         context.pushTransform(quad -> {
+            quad.material(materials.clear().copyFrom(quad.material()).blendMode(layer).find());
             int tint = quad.colorIndex();
             if (tint != -1) {
                 int color = Minecraft.getInstance().getBlockColors().getColor(other, level, pos, tint);
