@@ -1,14 +1,11 @@
 package gtnhqol.betterfoliagelegacy.fabric.mixin;
 
 //#if <=1.21.1
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.InputConstants;
-import gtnhqol.betterfoliagelegacy.BetterFoliageLegacy;
 import java.util.Map;
 import java.util.Set;
-//#endif
-import net.minecraft.client.KeyMapping;
-import org.spongepowered.asm.mixin.Mixin;
-//#if <=1.21.1
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -16,86 +13,73 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //#endif
+import net.minecraft.client.KeyMapping;
+import org.spongepowered.asm.mixin.Mixin;
 
 /**
- * Up to 1.21.1 vanilla gives each key to one mapping only. The settings key must neither take F8 away from another
- * mod nor go without it: the other mapping gets the table entry and ours is told too. From 26.1 on every mapping of
- * a key is told, and this mixin does nothing.
+ * Up to 1.21.1 vanilla gives each key to one mapping only. This mod's mappings never enter that table, so whoever else
+ * wants the key keeps it, and this mod tells its own mappings itself. It never moves another mapping's entry and never
+ * asks who was told before it, so several mods doing this can share a key in any load order.
+ * From 26.1 on every mapping of a key is told, and this mixin does nothing.
  */
 @Mixin(KeyMapping.class)
 public abstract class KeyMappingMixin {
     //#if <=1.21.1
+
+    /** This mod's keys that act through consumeClick or isDown. List only this mod's own names. */
+    @Unique
+    private static final Set<String> betterfoliagelegacy$PLAY = Set.of("key.betterfoliagelegacy.settings");
+
+    /** This mod's keys that are only matched against a screen's key event or read from the keyboard. */
+    @Unique
+    private static final Set<String> betterfoliagelegacy$SCREEN = Set.of();
 
     @Shadow @Final private static Map<String, KeyMapping> ALL;
     @Shadow @Final private static Map<InputConstants.Key, KeyMapping> MAP;
     @Shadow private InputConstants.Key key;
     @Shadow private int clickCount;
 
-    @Unique
-    private static final Set<String> betterfoliagelegacy$VANILLA = Set.of(KeyMapping.CATEGORY_MOVEMENT,
-            KeyMapping.CATEGORY_MISC, KeyMapping.CATEGORY_MULTIPLAYER, KeyMapping.CATEGORY_GAMEPLAY,
-            KeyMapping.CATEGORY_INVENTORY, KeyMapping.CATEGORY_INTERFACE, KeyMapping.CATEGORY_CREATIVE);
-
-    /** Who the game is about to tell. Read before it does, since another mod's mixin may move the entry after. */
-    @Unique
-    private static KeyMapping betterfoliagelegacy$told;
-
-    /**
-     * Hands the table entry to another mapping of the same key, if ours got it. The game's own mapping is preferred:
-     * another mod that shares keys this way can be told without holding the entry, and a vanilla mapping can't.
-     */
-    @Inject(method = "resetMapping", at = @At("TAIL"))
-    private static void betterfoliagelegacy$yield(CallbackInfo ci) {
-        KeyMapping ours = BetterFoliageLegacy.settingsKey;
-        if (ours == null) {
-            return;
-        }
-        InputConstants.Key bound = ((KeyMappingMixin) (Object) ours).key;
-        if (MAP.get(bound) != ours) {
-            return;
-        }
-        KeyMapping next = null;
-        for (KeyMapping other : ALL.values()) {
-            if (other != ours && ((KeyMappingMixin) (Object) other).key.equals(bound)) {
-                next = other;
-                if (betterfoliagelegacy$VANILLA.contains(other.getCategory())) {
-                    break;
-                }
-            }
-        }
-        if (next != null) {
-            MAP.put(bound, next);
-        }
+    @WrapOperation(method = "<init>(Ljava/lang/String;Lcom/mojang/blaze3d/platform/InputConstants$Type;ILjava/lang/String;)V",
+            at = @At(value = "INVOKE", target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"),
+            require = 0)
+    private Object betterfoliagelegacy$add(Map<Object, Object> map, Object at, Object value, Operation<Object> put) {
+        return betterfoliagelegacy$file(map, at, value, put);
     }
 
-    @Inject(method = "click", at = @At("HEAD"))
-    private static void betterfoliagelegacy$beforeClick(InputConstants.Key pressed, CallbackInfo ci) {
-        betterfoliagelegacy$told = MAP.get(pressed);
+    @WrapOperation(method = "resetMapping",
+            at = @At(value = "INVOKE", target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"),
+            require = 0)
+    private static Object betterfoliagelegacy$readd(Map<Object, Object> map, Object at, Object value, Operation<Object> put) {
+        return betterfoliagelegacy$file(map, at, value, put);
     }
 
+    /** The constructor also files the mapping under its name, which must still happen. */
+    @Unique
+    private static Object betterfoliagelegacy$file(Map<Object, Object> map, Object at, Object value, Operation<Object> put) {
+        if (at instanceof InputConstants.Key && value instanceof KeyMapping mapping
+                && (betterfoliagelegacy$PLAY.contains(mapping.getName()) || betterfoliagelegacy$SCREEN.contains(mapping.getName()))) {
+            return null;
+        }
+        return put.call(map, at, value);
+    }
+
+    // At TAIL, so a mod that cancels click or set and tells every mapping itself (Visual Keyboard) is not doubled.
     @Inject(method = "click", at = @At("TAIL"))
     private static void betterfoliagelegacy$click(InputConstants.Key pressed, CallbackInfo ci) {
-        KeyMapping ours = BetterFoliageLegacy.settingsKey;
-        if (ours == null || betterfoliagelegacy$told == ours) {
-            return;
+        for (String name : betterfoliagelegacy$PLAY) {
+            KeyMapping ours = ALL.get(name);
+            if (ours == null || MAP.get(pressed) == ours) continue;
+            KeyMappingMixin mine = (KeyMappingMixin) (Object) ours;
+            if (mine.key.equals(pressed)) mine.clickCount++;
         }
-        KeyMappingMixin mine = (KeyMappingMixin) (Object) ours;
-        if (mine.key.equals(pressed)) {
-            mine.clickCount++;
-        }
-    }
-
-    @Inject(method = "set", at = @At("HEAD"))
-    private static void betterfoliagelegacy$beforeSet(InputConstants.Key changed, boolean down, CallbackInfo ci) {
-        betterfoliagelegacy$told = MAP.get(changed);
     }
 
     @Inject(method = "set", at = @At("TAIL"))
     private static void betterfoliagelegacy$set(InputConstants.Key changed, boolean down, CallbackInfo ci) {
-        KeyMapping ours = BetterFoliageLegacy.settingsKey;
-        if (ours != null && betterfoliagelegacy$told != ours
-                && ((KeyMappingMixin) (Object) ours).key.equals(changed)) {
-            ours.setDown(down);
+        for (String name : betterfoliagelegacy$PLAY) {
+            KeyMapping ours = ALL.get(name);
+            if (ours == null || MAP.get(changed) == ours) continue;
+            if (((KeyMappingMixin) (Object) ours).key.equals(changed)) ours.setDown(down);
         }
     }
     //#endif

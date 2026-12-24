@@ -47,16 +47,10 @@ public final class FabricClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> BetterFoliageLegacy.onClientTick());
         //#if <=1.21.1
         ClientTickEvents.END_CLIENT_TICK.register(new ClientTickEvents.EndTick() {
-            private boolean keysSorted;
             private boolean warned;
 
             @Override
             public void onEndTick(Minecraft mc) {
-                // with no options file yet, nothing has rebuilt the key table for KeyMappingMixin to act on
-                if (!keysSorted) {
-                    keysSorted = true;
-                    KeyMapping.resetMapping();
-                }
                 if (warned || mc.player == null) {
                     return;
                 }
