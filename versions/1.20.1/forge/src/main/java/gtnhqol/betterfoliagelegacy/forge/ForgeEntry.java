@@ -35,8 +35,9 @@ public final class ForgeEntry {
     private static final class Client {
         static void init(IEventBus modBus) {
             BetterFoliageLegacy.init(FMLPaths.CONFIGDIR.get(), ModList.get().isLoaded(BetterFoliageLegacy.RENEWED));
+            // no default key: 1.7.10 had F8, which other mods want; the mods list or a key under Controls opens them
             BetterFoliageLegacy.settingsKey = new KeyMapping(BetterFoliageLegacy.KEY_SETTINGS,
-                    KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_F8,
+                    KeyConflictContext.IN_GAME, InputConstants.UNKNOWN.getType(), InputConstants.UNKNOWN.getValue(),
                     BetterFoliageLegacy.CATEGORY);
             modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(BetterFoliageLegacy.settingsKey));
             ModelWrappers.register(modBus);

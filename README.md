@@ -9,8 +9,8 @@ original), cacti with arms, lily pad roots and flowers, reeds, algae, coral, net
 sand.
 
 ## Using it
-- F8 opens the settings (change the key under Controls). NeoForge and Forge also have a Config button in the mods list;
-  on Fabric the button shows up when Mod Menu is installed.
+- Open the settings from the mods list: the Config button on NeoForge and Forge, or Mod Menu's button on Fabric. You
+  can also give it a key under Controls. It has none at first.
 - `/betterfoliage` names the block and biome you're looking at, for the block and biome lists.
 - Settings are in `config/BetterFoliage_LegacyEdition.cfg`. A config file from 1.7.10 can be copied over.
 - Resource packs can add to the lists and add more textures to a set, as in the original.
@@ -20,6 +20,8 @@ Fabric needs Fabric API. With Sodium 0.5 (the version for 1.20.1) it also needs 
 block effects don't show. The game says so in chat when Indium is missing.
 
 ## Differences from 1.7.10
+- The settings key isn't set at first. 1.7.10 used F8, which other mods use too. On Fabric without Mod Menu, set a key
+  under Controls to open the settings.
 - With Better Foliage Renewed installed, the effects Renewed also has are left to it
   (`general.deferToRenewed=false` turns that off).
 - Support for other 1.7.10 mods (GregTech, shader mods and so on) isn't ported.

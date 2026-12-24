@@ -29,17 +29,14 @@ public final class FabricClient implements ClientModInitializer {
         BetterFoliageLegacy.init(FabricLoader.getInstance().getConfigDir(),
                 FabricLoader.getInstance().isModLoaded(BetterFoliageLegacy.RENEWED));
 
+        // no default key: 1.7.10 had F8, which other mods want; Mod Menu or a key set under Controls opens the settings
         //#if <=1.21.1
         BetterFoliageLegacy.settingsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                BetterFoliageLegacy.KEY_SETTINGS, InputConstants.Type.KEYSYM, InputConstants.KEY_F8,
+                BetterFoliageLegacy.KEY_SETTINGS, InputConstants.UNKNOWN.getType(), InputConstants.UNKNOWN.getValue(),
                 BetterFoliageLegacy.CATEGORY));
-        //#elif <=26.2
-        BetterFoliageLegacy.settingsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                BetterFoliageLegacy.KEY_SETTINGS, InputConstants.Type.KEYSYM, InputConstants.KEY_F8,
-                KeyMapping.Category.register(Identifier.fromNamespaceAndPath(BetterFoliageLegacy.MODID, "main"))));
         //#else
         BetterFoliageLegacy.settingsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                BetterFoliageLegacy.KEY_SETTINGS, InputConstants.Type.KEYBOARD, InputConstants.KEY_F8,
+                BetterFoliageLegacy.KEY_SETTINGS, InputConstants.UNKNOWN.getType(), InputConstants.UNKNOWN.getValue(),
                 KeyMapping.Category.register(Identifier.fromNamespaceAndPath(BetterFoliageLegacy.MODID, "main"))));
         //#endif
 

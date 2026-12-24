@@ -35,13 +35,9 @@ public final class NeoForgeClient {
     public NeoForgeClient(IEventBus modBus, ModContainer container) {
         BetterFoliageLegacy.init(FMLPaths.CONFIGDIR.get(), ModList.get().isLoaded(BetterFoliageLegacy.RENEWED));
 
-        //#if <=26.2
+        // no default key: 1.7.10 had F8, which other mods want; the mods list or a key set under Controls opens the settings
         BetterFoliageLegacy.settingsKey = new KeyMapping(BetterFoliageLegacy.KEY_SETTINGS, KeyConflictContext.IN_GAME,
-                InputConstants.Type.KEYSYM, InputConstants.KEY_F8, CATEGORY);
-        //#else
-        BetterFoliageLegacy.settingsKey = new KeyMapping(BetterFoliageLegacy.KEY_SETTINGS, KeyConflictContext.IN_GAME,
-                InputConstants.Type.KEYBOARD, InputConstants.KEY_F8, CATEGORY);
-        //#endif
+                InputConstants.UNKNOWN.getType(), InputConstants.UNKNOWN.getValue(), CATEGORY);
 
         //#if <=1.21.1
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(BetterFoliageLegacy.settingsKey));
