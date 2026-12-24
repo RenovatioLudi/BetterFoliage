@@ -26,11 +26,15 @@ block effects don't show. The game says so in chat when Indium is missing.
   (`general.deferToRenewed=false` turns that off).
 - Support for other 1.7.10 mods (GregTech, shader mods and so on) isn't ported.
 - The `opacityHack` setting is gone. It worked around a 1.7.10 drawing problem.
-- The buttons of the settings screen are in English in every language.
-- Sodium on NeoForge hasn't been tested.
+- Apart from Done and the category buttons, the buttons of the settings screen are in English in every language.
+- Sodium has been tried on Fabric 1.20.1 and 1.21.1, and Embeddium on Forge 1.20.1. Sodium on NeoForge and on 26.x
+  hasn't been tested.
 
 ## Building
 `tools/build.sh all` builds every version. The jars land in `dist/dev/`. `tools/build.sh 26.2` builds one.
+
+The script runs Gradle offline. On a new machine, first run `python3 tools/sync.py 26.2` and then `./gradlew build` in
+`Versions/26.2`, once for each version you want, so Gradle can download what it needs.
 
 ## Credits and license
 Better Foliage is by octarine-noise. The Legacy Edition is by Kynake, and this port follows its code and uses its
