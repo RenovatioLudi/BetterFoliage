@@ -7,7 +7,8 @@
     "AtlasSourcesAccessor",
     "AtlasSourcesMixin",
     "BlockMixin",
-    "LightMixin"
+    "LightMixin",
+    "SpriteContentsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

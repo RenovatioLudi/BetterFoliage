@@ -37,7 +37,7 @@ import java.util.List;
 
 /**
  * The textures made while the block atlas is stitched: the big leaf picture used by the extra leaf layer, one for
- * each leaf texture, and the two short grass pictures cut from the game's grass plant.
+ * each leaf texture, the two short grass pictures cut from the game's grass plant, and the padded reeds.
  */
 public final class RoundLeaves {
 
@@ -132,6 +132,12 @@ public final class RoundLeaves {
         }
         leaves = Map.copyOf(found);
         BY_STATE.clear();
+
+        for (String reed : Textures.REEDS.all()) {
+            var id = Ids.parse(reed);
+            manager.getResource(Ids.of(id.getNamespace(), "textures/" + id.getPath() + ".png")).ifPresent(
+                    resource -> output.add(Textures.padded(reed), () -> paddedReed(Textures.padded(reed), resource)));
+        }
 
         //#if 1.20.1
         var grass = Ids.of("minecraft", "textures/block/grass.png");
@@ -273,6 +279,29 @@ public final class RoundLeaves {
             }
         }
         return null;
+    }
+
+    /** Each frame of a reed picture, twice as tall as wide, in the middle of a square. */
+    private static SpriteContents paddedReed(String name, Resource base) {
+        try (InputStream in = base.open(); NativeImage image = NativeImage.read(in)) {
+            int width = image.getWidth();
+            int size = width * 2;
+            int frames = image.getHeight() / size;
+            if (frames < 1) {
+                BetterFoliageLegacy.LOGGER.warn("{} needs a picture at least twice as tall as it is wide", name);
+                return null;
+            }
+            NativeImage out = new NativeImage(size, size * frames, true);
+            for (int y = 0; y < size * frames; y++) {
+                for (int x = 0; x < width; x++) {
+                    Pixels.set(out, width / 2 + x, y, Pixels.get(image, x, y));
+                }
+            }
+            return contents(name, size, out, base);
+        } catch (IOException | RuntimeException e) {
+            BetterFoliageLegacy.LOGGER.warn("Could not make {}", name, e);
+            return null;
+        }
     }
 
     /** The top ten sixteenths of the grass plant moved to the bottom; the snowed one is lightened. */

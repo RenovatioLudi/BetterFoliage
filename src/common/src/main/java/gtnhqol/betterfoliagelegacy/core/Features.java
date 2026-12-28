@@ -329,10 +329,11 @@ public final class Features {
 
     private static void reeds(Mesh mesh, WorldView world, int x, int y, int z) {
         int hash = BFMath.hashCoords(x, y + 1, z, REED_SALT);
-        // The original pads the 16x32 reed picture to a square and draws it twice as wide, which comes to the same.
-        Cross cross = new Cross(Textures.REEDS.pick(x, y + 1, z, 0), BFConfig.REEDS_SIZE.asFloat());
+        Cross cross = new Cross(Textures.padded(Textures.REEDS.pick(x, y + 1, z, 0)), BFConfig.REEDS_SIZE.asFloat());
+        // the picture is padded to twice its width
+        cross.halfWidth *= 2;
         if (BFConfig.REEDS_MIX.on()) {
-            cross.second = Textures.REEDS.pick(x, y + 1, z, 6);
+            cross.second = Textures.padded(Textures.REEDS.pick(x, y + 1, z, 6));
         }
         cross.height = BFMath.range(hash, BFConfig.REEDS_HEIGHT_MIN.asFloat(), BFConfig.REEDS_HEIGHT_MAX.asFloat());
         mesh.shade(WHITE, world.light(x, y + 2, z));

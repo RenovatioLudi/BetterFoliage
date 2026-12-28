@@ -28,6 +28,10 @@ public final class Textures {
             SETS.add(this);
         }
 
+        public String[] all() {
+            return ids.clone();
+        }
+
         public String pick(int x, int y, int z, int side) {
             String[] current = ids;
             return current[Math.abs(BFMath.hashCoords(x, y, z, side) % current.length)];
@@ -83,6 +87,13 @@ public final class Textures {
     public static final Set2 CACTUS_ARM = new Set2("better_cactus_arm", 2);
     public static final Set2 LILY_ROOTS = new Set2("better_lilypad_roots", 3);
     public static final Set2 LILY_FLOWER = new Set2("better_lilypad_flower", 2);
+
+    /** As the original, reeds are drawn from a copy of their picture padded to a square, made at resource load. */
+    public static String padded(String reed) {
+        return reed.replace(":block/", ":" + PADDED_REEDS);
+    }
+
+    public static final String PADDED_REEDS = "reeds/";
 
     /** Made at resource load from the game's own short grass texture. */
     public static final String GENERATED_GRASS = NAMESPACE + ":block/generated_grass";
