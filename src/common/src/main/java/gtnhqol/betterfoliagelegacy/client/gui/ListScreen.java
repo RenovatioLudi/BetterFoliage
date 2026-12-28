@@ -174,8 +174,10 @@ abstract class ListScreen extends Screen {
 
         canvas.dirt(0, top, width, bottom, 32, (int) scroll);
         canvas.clip(0, top, width, bottom);
+        // as in 1.7.10, a list too short to scroll sits in the middle
+        int lead = Math.max(0, bottom - top - 4 - rows.size() * ROW) / 2;
         for (int i = 0; i < rows.size(); i++) {
-            int y = top + 4 - (int) scroll + i * ROW;
+            int y = top + 4 + lead - (int) scroll + i * ROW;
             boolean shown = y + 18 > top && y < bottom;
             rows.get(i).place(y, shown);
             if (shown) {

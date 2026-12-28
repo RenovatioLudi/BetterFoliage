@@ -267,6 +267,10 @@ public final class BFConfig {
         renewed = installed;
     }
 
+    public static boolean renewedInstalled() {
+        return renewed;
+    }
+
     /** True when an effect that Better Foliage Renewed also draws is to be left to it. */
     public static boolean leftToRenewed() {
         return renewed && DEFER_TO_RENEWED.on();

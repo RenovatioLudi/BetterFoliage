@@ -57,7 +57,10 @@ public final class ConfigScreen extends ListScreen {
     }
 
     private List<BFConfig.Option> options() {
-        return BFConfig.categories().get(category == null ? "general" : category);
+        List<BFConfig.Option> options = BFConfig.categories().get(category == null ? "general" : category);
+        // the Renewed switch is this port's own, so it only shows when there is a Renewed to leave things to
+        return BFConfig.renewedInstalled() ? options
+                : options.stream().filter(o -> o != BFConfig.DEFER_TO_RENEWED).toList();
     }
 
     private List<String> subcategories() {
