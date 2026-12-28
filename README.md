@@ -22,6 +22,9 @@ block effects don't show. The game says so in chat when Indium is missing.
 ## Differences from 1.7.10
 - The settings key isn't set at first. 1.7.10 used F8, which other mods use too. On Fabric without Mod Menu, set a key
   under Controls to open the settings.
+- 1.7.10's Better Foliage left the whole game without mipmaps. Here only the plants it adds go without, so they look
+  grainy in the distance as they did, and other blocks keep your mipmap setting. From 26.1 the game can't draw part of
+  the world without mipmaps, so there the plants have them too.
 - With Better Foliage Renewed installed, the effects Renewed also has are left to it
   (`general.deferToRenewed=false` turns that off).
 - Support for other 1.7.10 mods (GregTech, shader mods and so on) isn't ported.

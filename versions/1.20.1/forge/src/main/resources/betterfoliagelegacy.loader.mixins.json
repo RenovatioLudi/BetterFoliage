@@ -4,8 +4,7 @@
   "package": "gtnhqol.betterfoliagelegacy.loadermixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
-    "QuadMixin",
-    "SpriteLoaderMixin"
+    "QuadMixin"
   ],
   "injectors": {
     "defaultRequire": 1

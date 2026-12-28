@@ -1,5 +1,6 @@
 package gtnhqol.betterfoliagelegacy.client;
 
+import gtnhqol.betterfoliagelegacy.BetterFoliageLegacy;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -31,6 +32,14 @@ public final class Sprites {
         //#else
         return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(Ids.parse(id));
         //#endif
+    }
+
+    /**
+     * Whether a sprite is one of the mod's own pictures. 1.7.10 drew them without mipmaps, because a 1 pixel picture
+     * in the original left its whole block atlas with none; here only the mod's own go without.
+     */
+    public static boolean own(TextureAtlasSprite sprite) {
+        return sprite.contents().name().getNamespace().equals(BetterFoliageLegacy.MODID);
     }
 
     public static TextureAtlasSprite particle(String id) {

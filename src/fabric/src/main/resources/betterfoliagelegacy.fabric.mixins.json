@@ -4,8 +4,7 @@
   "package": "gtnhqol.betterfoliagelegacy.fabric.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
-    "KeyMappingMixin",
-    "SpriteLoaderMixin"
+    "KeyMappingMixin"
   ],
   "injectors": {
     "defaultRequire": 0

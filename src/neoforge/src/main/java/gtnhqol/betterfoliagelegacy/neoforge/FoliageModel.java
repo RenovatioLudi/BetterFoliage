@@ -78,8 +78,13 @@ final class FoliageModel extends BakedModelWrapper<BakedModel> {
             case OTHER_BLOCK -> prepared.otherModel.getRenderTypes(prepared.other, random, prepared.otherData);
             default -> originalModel.getRenderTypes(state, random, data);
         };
-        return prepared.added.isEmpty() ? base
-                : ChunkRenderTypeSet.union(base, ChunkRenderTypeSet.of(RenderType.cutoutMipped()));
+        return prepared.added.isEmpty() ? base : ChunkRenderTypeSet.union(base,
+                ChunkRenderTypeSet.of(prepared.added.stream().map(FoliageModel::layer).distinct().toList()));
+    }
+
+    /** The plain cut out layer has no mipmaps. */
+    private static RenderType layer(BakedQuad quad) {
+        return Sprites.own(quad.getSprite()) ? RenderType.cutout() : RenderType.cutoutMipped();
     }
 
     @Override
@@ -92,8 +97,12 @@ final class FoliageModel extends BakedModelWrapper<BakedModel> {
         }
         List<BakedQuad> quads = new ArrayList<>();
         base(prepared, state, side, random, data, type, quads);
-        if (side == null && type == RenderType.cutoutMipped()) {
-            quads.addAll(prepared.added);
+        if (side == null) {
+            for (BakedQuad quad : prepared.added) {
+                if (layer(quad) == type) {
+                    quads.add(quad);
+                }
+            }
         }
         return quads;
     }

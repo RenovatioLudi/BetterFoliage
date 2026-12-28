@@ -64,8 +64,11 @@ final class FoliageModel extends ForwardingBakedModel {
             return;
         }
         // cut out, and drawn with its own colours: no face shading and no smooth lighting
-        RenderMaterial material = RendererAccess.INSTANCE.getRenderer().materialFinder()
-                .blendMode(BlendMode.CUTOUT_MIPPED).disableDiffuse(true).ambientOcclusion(TriState.FALSE).find();
+        MaterialFinder finder = RendererAccess.INSTANCE.getRenderer().materialFinder()
+                .disableDiffuse(true).ambientOcclusion(TriState.FALSE);
+        RenderMaterial mipped = finder.blendMode(BlendMode.CUTOUT_MIPPED).find();
+        // the plain cut out layer has no mipmaps
+        RenderMaterial unmipped = finder.blendMode(BlendMode.CUTOUT).find();
         QuadEmitter emitter = context.getEmitter();
         for (Quad quad : mesh.quads) {
             TextureAtlasSprite sprite = Sprites.resolve(quad.sprite);
@@ -76,7 +79,7 @@ final class FoliageModel extends ForwardingBakedModel {
                 emitter.lightmap(i, quad.light[i]);
             }
             emitter.nominalFace(Direction.UP);
-            emitter.material(material);
+            emitter.material(Sprites.own(sprite) ? unmipped : mipped);
             emitter.emit();
         }
     }
