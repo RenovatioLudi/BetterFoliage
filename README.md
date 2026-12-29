@@ -1,5 +1,7 @@
 # Better Foliage Legacy
 
+[![CurseForge downloads](https://cf.way2muchnoise.eu/1899381.svg)](https://www.curseforge.com/minecraft/mc-mods/better-foliage-legacy-modern)
+
 A client-side port of Better Foliage, as it looks and behaves in Kynake's Legacy Edition for 1.7.10, to Minecraft
 1.20.1 (Forge, Fabric) and 1.21.1, 26.1.2, 26.2, 26.3 and 26.4 (NeoForge, Fabric). Servers don't need it.
 
