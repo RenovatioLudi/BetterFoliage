@@ -154,6 +154,15 @@ public final class BetterFoliageLegacy {
         return ConfigScreen.create(parent);
     }
 
+    /** The time of day, which stands still with the daylight cycle off. 1.7.10 timed the wind with it. */
+    private static long dayTime(ClientLevel level) {
+        //#if <=1.21.1
+        return level.getDayTime();
+        //#else
+        return level.getOverworldClockTime();
+        //#endif
+    }
+
     /** Called at the end of every client tick. */
     public static void onClientTick() {
         Minecraft mc = Minecraft.getInstance();
@@ -173,11 +182,11 @@ public final class BetterFoliageLegacy {
             BlockKinds.forget();
             Biomes.forget();
             if (level != null) {
-                Wind.change(level.getGameTime(), level.isRaining());
+                Wind.change(dayTime(level), level.isRaining());
             }
         }
         if (level != null && !mc.isPaused()) {
-            Wind.tick(level.getGameTime(), level.isRaining());
+            Wind.tick(dayTime(level), level.isRaining());
             if (mc.player != null) {
                 Particles.tick(level, mc.player);
             }

@@ -25,8 +25,6 @@ block effects don't show. The game says so in chat when Indium is missing.
 - 1.7.10's Better Foliage left the whole game without mipmaps. Here only the plants it adds go without, so they look
   grainy in the distance as they did, and other blocks keep your mipmap setting. From 26.1 the game can't draw part of
   the world without mipmaps, so there the plants have them too.
-- The wind that carries falling leaves keeps changing when the daylight cycle is off or the time is set back. In
-  1.7.10 it stopped changing then.
 - With Better Foliage Renewed installed, the effects Renewed also has are left to it
   (`general.deferToRenewed=false` turns that off).
 - Support for other 1.7.10 mods (GregTech, shader mods and so on) isn't ported.
