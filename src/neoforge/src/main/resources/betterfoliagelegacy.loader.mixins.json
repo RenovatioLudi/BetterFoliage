@@ -2,14 +2,11 @@
   "required": true,
   "minVersion": "0.8",
   "package": "gtnhqol.betterfoliagelegacy.loadermixin",
-  "plugin": "gtnhqol.betterfoliagelegacy.neoforge.SodiumMixins",
   "compatibilityLevel": "JAVA_17",
   "client": [
     "BakedQuadMixin",
     "QuadMixin",
-    "SectionCompilerMixin",
-    "SodiumBufferMixin",
-    "SodiumQuadMixin"
+    "SectionCompilerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

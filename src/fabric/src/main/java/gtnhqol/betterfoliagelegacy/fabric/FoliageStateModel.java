@@ -1,6 +1,7 @@
 package gtnhqol.betterfoliagelegacy.fabric;
 
 //#if >1.21.1
+import gtnhqol.betterfoliagelegacy.SodiumPlugin;
 import gtnhqol.betterfoliagelegacy.client.Meshes;
 import gtnhqol.betterfoliagelegacy.client.Sprites;
 import gtnhqol.betterfoliagelegacy.core.CubeFace;
@@ -85,6 +86,8 @@ final class FoliageStateModel implements BlockStateModel {
             emitter.chunkLayer(ChunkSectionLayer.CUTOUT);
             emitter.ambientOcclusion(TriState.FALSE);
             Shading.none(emitter);
+            // so that Sodium, too, keeps it cut out on fast graphics
+            emitter.tag(SodiumPlugin.TAG);
             emitter.emit();
         }
     }

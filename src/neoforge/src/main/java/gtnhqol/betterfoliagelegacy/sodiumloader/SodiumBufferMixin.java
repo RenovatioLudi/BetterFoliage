@@ -1,15 +1,5 @@
-package gtnhqol.betterfoliagelegacy.loadermixin;
+package gtnhqol.betterfoliagelegacy.sodiumloader;
 
-//#if 1.21.1
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Pseudo;
-
-/** Sodium on 1.21.1 reads the added quads' light from their vertices. */
-@Pseudo
-@Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderer", remap = false)
-public abstract class SodiumBufferMixin {
-}
-//#else
 import gtnhqol.betterfoliagelegacy.neoforge.AddedQuad;
 import java.lang.reflect.Method;
 import java.util.Arrays;
@@ -32,7 +22,7 @@ public abstract class SodiumBufferMixin {
     @Unique
     private static Method betterfoliagelegacy$setLight;
 
-    @Inject(method = "bufferQuad", at = @At("HEAD"), require = 0)
+    @Inject(method = "bufferQuad", at = @At("HEAD"))
     private void betterfoliagelegacy$light(@Coerce Object quad, float[] brightness, @Coerce Object material,
             CallbackInfo info) {
         if (!(quad instanceof AddedQuad added) || added.betterfoliagelegacy$light() == null) {
@@ -53,4 +43,3 @@ public abstract class SodiumBufferMixin {
         Arrays.fill(brightness, 1);
     }
 }
-//#endif

@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "gtnhqol.betterfoliagelegacy.sodiumloader",
+  "plugin": "gtnhqol.betterfoliagelegacy.SodiumPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "SodiumBufferMixin",
+    "SodiumQuadMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

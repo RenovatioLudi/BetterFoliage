@@ -73,6 +73,11 @@ processResources {
     filesMatching('fabric.mod.json') {
         expand props
     }
+    //#if >1.21.1
+    filesMatching('fabric.mod.json') {
+        filter { it.replace('fabric.mixins.json"]', 'fabric.mixins.json", "betterfoliagelegacy.sodium.mixins.json"]') }
+    }
+    //#endif
 }
 
 tasks.withType(JavaCompile).configureEach {

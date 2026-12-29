@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "gtnhqol.betterfoliagelegacy.sodium",
+  "plugin": "gtnhqol.betterfoliagelegacy.SodiumPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "LeavesMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

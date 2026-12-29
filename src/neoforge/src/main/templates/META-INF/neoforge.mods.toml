@@ -18,6 +18,14 @@ config="betterfoliagelegacy.mixins.json"
 
 [[mixins]]
 config="betterfoliagelegacy.loader.mixins.json"
+#?if >1.21.1
+
+[[mixins]]
+config="betterfoliagelegacy.sodium.mixins.json"
+
+[[mixins]]
+config="betterfoliagelegacy.sodium.loader.mixins.json"
+#?endif
 
 [[dependencies.${mod_id}]]
     modId="neoforge"

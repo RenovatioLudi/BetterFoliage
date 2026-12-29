@@ -1,3 +1,9 @@
 # src files that exist only in some versions: <path or folder/> <versions>
 # 1.20.1 is Forge + Fabric: its forge/ project lives whole in versions/1.20.1/forge/.
+# Sodium's renderer only needs help from 26.1 on.
+common/src/main/java/gtnhqol/betterfoliagelegacy/sodium/ 26.1.2 26.2 26.3 26.4
+common/src/main/java/gtnhqol/betterfoliagelegacy/SodiumPlugin.java 26.1.2 26.2 26.3 26.4
+common/src/main/resources/betterfoliagelegacy.sodium.mixins.json 26.1.2 26.2 26.3 26.4
+neoforge/src/main/java/gtnhqol/betterfoliagelegacy/sodiumloader/ 26.1.2 26.2 26.3 26.4
+neoforge/src/main/resources/betterfoliagelegacy.sodium.loader.mixins.json 26.1.2 26.2 26.3 26.4
 neoforge/ 1.21.1 26.1.2 26.2 26.3 26.4
