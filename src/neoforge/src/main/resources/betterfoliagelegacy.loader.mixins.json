@@ -6,7 +6,9 @@
   "client": [
     "BakedQuadMixin",
     "QuadMixin",
-    "SectionCompilerMixin"
+    "SectionCompilerMixin",
+    "SodiumBufferMixin",
+    "SodiumQuadMixin"
   ],
   "injectors": {
     "defaultRequire": 1
