@@ -4,6 +4,7 @@ import gtnhqol.betterfoliagelegacy.client.Ids;
 import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 //#if <=1.21.1
 import net.minecraft.client.gui.GuiGraphics;
@@ -40,23 +41,39 @@ final class Canvas {
         //#endif
     }
 
+    /** A button symbol; 1.7.10 drew these without a shadow. */
+    void glyph(Font font, Component glyph, int x, int y, int rgb) {
+        // at GUI scale 1 only some dots of these half size symbols show; this hair of a shift picks the ones 1.7.10 did
+        //#if <=1.21.1
+        graphics.pose().pushPose();
+        graphics.pose().translate(-0.01f, 0.01f, 0);
+        graphics.drawString(font, glyph, x, y, 0xFF000000 | rgb, false);
+        graphics.pose().popPose();
+        //#else
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(-0.01f, 0.01f);
+        graphics.text(font, glyph, x, y, 0xFF000000 | rgb, false);
+        graphics.pose().popMatrix();
+        //#endif
+    }
+
     void centered(Font font, String text, int x, int y, int rgb) {
         text(font, text, x - font.width(text) / 2, y, rgb);
     }
 
-    /** Text drawn twice as big; x and y are the top left corner on the screen. */
-    void big(Font font, String text, int x, int y, int rgb) {
+    /** A symbol drawn twice as big; x and y are the top left corner on the screen. */
+    void big(Font font, Component text, int x, int y, int rgb) {
         //#if <=1.21.1
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 0);
         graphics.pose().scale(2, 2, 1);
-        text(font, text, 0, 0, rgb);
+        glyph(font, text, 0, 0, rgb);
         graphics.pose().popPose();
         //#else
         graphics.pose().pushMatrix();
         graphics.pose().translate((float) x, (float) y);
         graphics.pose().scale(2, 2);
-        text(font, text, 0, 0, rgb);
+        glyph(font, text, 0, 0, rgb);
         graphics.pose().popMatrix();
         //#endif
     }

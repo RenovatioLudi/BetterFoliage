@@ -92,10 +92,7 @@ public final class ConfigScreen extends ListScreen {
         int after = footer(font.width(globally) + 13, this::done, undo, reset, this::undoAll, this::resetAll);
         undoButton = undo[0];
         resetButton = reset[0];
-        globallyBox = Button.builder(Component.literal(applyGlobally ? "x" : ""), button -> {
-            applyGlobally = !applyGlobally;
-            button.setMessage(Component.literal(applyGlobally ? "x" : ""));
-        }).bounds(after, height - 24, 11, 11).build();
+        globallyBox = Button.builder(Component.empty(), button -> applyGlobally = !applyGlobally).bounds(after, height - 24, 11, 11).build();
         footerWidget(globallyBox);
 
         for (BFConfig.Option option : options()) {
@@ -161,6 +158,13 @@ public final class ConfigScreen extends ListScreen {
 
     @Override
     protected void footerText(Canvas canvas) {
+        // Forge's 1.7.10 checkbox is always the dark box of a disabled button, though it can be clicked
+        globallyBox.active = false;
+        canvas.widget(globallyBox, -1, -1, 0);
+        globallyBox.active = true;
+        if (applyGlobally) {
+            canvas.text(font, "x", globallyBox.getX() + 3, globallyBox.getY() + 1, 0xE0E0E0);
+        }
         canvas.text(font, I18n.get("betterfoliagelegacy.gui.applyGlobally"), globallyBox.getX() + 13,
                 globallyBox.getY() + 2, 0xE0E0E0);
     }
@@ -171,9 +175,9 @@ public final class ConfigScreen extends ListScreen {
 
     /** The two small buttons at the end of every line. */
     private abstract class EntryRow extends Row {
-        final Button undo = input(Button.builder(Component.literal(UNDO), button -> undo()).bounds(0, 0, 18, 18)
+        final Button undo = input(Button.builder(Component.empty(), button -> undo()).bounds(0, 0, 18, 18)
                 .build());
-        final Button reset = input(Button.builder(Component.literal(RESET), button -> reset()).bounds(0, 0, 18, 18)
+        final Button reset = input(Button.builder(Component.empty(), button -> reset()).bounds(0, 0, 18, 18)
                 .build());
 
         abstract void undo();
@@ -198,9 +202,16 @@ public final class ConfigScreen extends ListScreen {
             reset.active = !isDefault();
             canvas.widget(undo, mouseX, mouseY, partialTick);
             canvas.widget(reset, mouseX, mouseY, partialTick);
+            drawSymbol(canvas, undo, UNDO);
+            drawSymbol(canvas, reset, RESET);
             hover(undo, undo.isMouseOver(mouseX, mouseY), tip("undoChanges"), mouseY);
             hover(reset, reset.isMouseOver(mouseX, mouseY), tip("resetToDefault"), mouseY);
         }
+    }
+
+    private void drawSymbol(Canvas canvas, Button button, Component symbol) {
+        canvas.glyph(font, symbol, button.getX() + (button.getWidth() - font.width(symbol)) / 2, button.getY() + 5,
+                labelColor(button));
     }
 
     private final class PropertyRow extends EntryRow {

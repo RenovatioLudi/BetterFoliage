@@ -36,7 +36,9 @@ public final class LeafFlight {
     public int tick(int age, boolean onGround, double movedX, double movedZ) {
         int fadeoutAge = lifetime - Math.min((int) Math.round(BFConfig.FALLING_FADEOUT.asDouble() * 20), lifetime);
         if (age > fadeoutAge) {
-            alpha = (age - lifetime) / (float) (fadeoutAge - lifetime);
+            // eases out: stays nearly solid and then goes quickly
+            float fade = 1 - (age - lifetime) / (float) (fadeoutAge - lifetime);
+            alpha = 1 - fade * fade * fade;
         }
         float speed = BFConfig.FALLING_SPEED.asFloat();
         yd = -speed;
@@ -61,7 +63,7 @@ public final class LeafFlight {
     }
 
     private void changeDirectionSometimes() {
-        if (random.nextFloat() > KEEP_DIRECTION_CHANCE) {
+        if (random.nextFloat() >= KEEP_DIRECTION_CHANCE) {
             spin = -spin;
         }
     }

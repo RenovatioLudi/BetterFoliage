@@ -1,5 +1,6 @@
 package gtnhqol.betterfoliagelegacy.client.gui;
 
+import gtnhqol.betterfoliagelegacy.client.Ids;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -10,6 +11,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
+//#if >=26.1.2
+import net.minecraft.network.chat.FontDescription;
+//#endif
 import net.minecraft.util.FormattedCharSequence;
 //#if <=1.21.1
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,8 +31,15 @@ import net.minecraft.client.input.MouseButtonEvent;
  */
 abstract class ListScreen extends Screen {
 
-    static final String UNDO = "\u21B6";
-    static final String RESET = "\u2604";
+    static final Component UNDO = Component.literal("\u21B6");
+    /** In the uniform font, which has 1.7.10's narrow comet; today's default font draws a wider one. */
+    static final Component RESET = Component.literal("\u2604").withStyle(style -> style.withFont(
+            //#if >=26.1.2
+            new FontDescription.Resource(Ids.of("minecraft", "uniform"))
+            //#else
+            Minecraft.UNIFORM_FONT
+            //#endif
+    ));
     private static final int ROW = 20;
     private static final long HOVER_DELAY = 800;
 
@@ -123,10 +134,14 @@ abstract class ListScreen extends Screen {
         footer.add(input(widget));
     }
 
+    /** The colour Forge 1.7.10 wrote on a button in. */
+    static int labelColor(Button button) {
+        return !button.active ? 0xA0A0A0 : button.isHovered() || button.isFocused() ? 0xFFFFA0 : 0xE0E0E0;
+    }
+
     /** The big glyph and the words of an Undo Changes or Reset to Default button. */
-    private void glyphLabel(Canvas canvas, Button button, String glyph, String words) {
-        boolean lit = button.isHovered() || button.isFocused();
-        int color = !button.active ? 0xA0A0A0 : lit ? 0xFFFFA0 : 0xE0E0E0;
+    private void glyphLabel(Canvas canvas, Button button, Component glyph, String words) {
+        int color = labelColor(button);
         int total = font.width(glyph) * 2 + font.width(words);
         int x = button.getX() + button.getWidth() / 2 - total / 2;
         canvas.big(font, glyph, x, button.getY() + 1, color);
