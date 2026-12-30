@@ -159,9 +159,7 @@ public final class ConfigScreen extends ListScreen {
     @Override
     protected void footerText(Canvas canvas) {
         // Forge's 1.7.10 checkbox is always the dark box of a disabled button, though it can be clicked
-        globallyBox.active = false;
-        canvas.widget(globallyBox, -1, -1, 0);
-        globallyBox.active = true;
+        canvas.darkWidget(globallyBox);
         if (applyGlobally) {
             canvas.text(font, "x", globallyBox.getX() + 3, globallyBox.getY() + 1, 0xE0E0E0);
         }

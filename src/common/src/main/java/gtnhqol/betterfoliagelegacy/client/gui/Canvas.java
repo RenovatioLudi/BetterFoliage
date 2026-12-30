@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 //#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 //#endif
 
 /** The few drawing calls the settings screens use, whatever the game calls them. */
@@ -118,6 +119,19 @@ final class Canvas {
         graphics.setColor(1, 1, 1, 1);
         //#endif
         unclip();
+    }
+
+    /** Draws a clickable widget in its disabled look, as Forge 1.7.10 drew its checkbox. */
+    void darkWidget(AbstractWidget widget) {
+        widget.active = false;
+        widget(widget, -1, -1, 0);
+        widget.active = true;
+        //#if >=26.4
+        // here the widget reads the real mouse, and asked for the "not allowed" cursor while it was dark
+        if (widget.isHovered()) {
+            graphics.requestCursor(CursorTypes.POINTING_HAND);
+        }
+        //#endif
     }
 
     void widget(AbstractWidget widget, int mouseX, int mouseY, float partialTick) {
